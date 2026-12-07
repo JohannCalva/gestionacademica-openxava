@@ -11,11 +11,10 @@ import lombok.*;
 /**
  * Malla: conjunto de asignaturas que cursa un estudiante.
  * Tabla: malla + tabla de unión malla_asignatura (M:N, Fig. 5).
- * La relación con Estudiante se añade en el bloque B.
  */
 @Entity
 @Table(name = "malla")
-@View(members = "nombre; asignaturas")
+@View(members = "nombre; asignaturas; estudiantes")
 @Getter @Setter
 public class Malla {
 
@@ -39,4 +38,10 @@ public class Malla {
         inverseJoinColumns = @JoinColumn(name = "asignatura_id"))
     @ListProperties("codigo, nombre, horas, activa")
     Set<Asignatura> asignaturas;
+
+    /** Estudiantes que siguen esta malla (0..*). Solo consulta: la malla se asigna desde el estudiante. */
+    @OneToMany(mappedBy = "malla")
+    @ReadOnly
+    @ListProperties("cedula, apellidos, nombres, activo")
+    Collection<Estudiante> estudiantes;
 }

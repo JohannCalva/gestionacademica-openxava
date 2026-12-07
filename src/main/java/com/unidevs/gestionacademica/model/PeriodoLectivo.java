@@ -45,8 +45,8 @@ public class PeriodoLectivo {
     @Column(name = "fecha_limite_notas", nullable = false)
     LocalDate fechaLimiteNotas;
 
-    /** Porcentaje mínimo de asistencia; 70 % por defecto (RF 6.5). */
-    @Min(0) @Max(100)
+    /** Porcentaje mínimo de asistencia: entero de 1 a 100, 70 por defecto (RF 2.1, RF 6.5). */
+    @Min(1) @Max(100)
     @Column(name = "umbral_asistencia", length = 3, nullable = false)
     @DefaultValueCalculator(value = IntegerCalculator.class,
         properties = @PropertyValue(name = "value", value = "70"))
@@ -67,12 +67,10 @@ public class PeriodoLectivo {
         if (estado == null) estado = EstadoPeriodo.ABIERTO;
     }
 
-    /** RV-06: las fechas deben ser coherentes. */
-    @AssertTrue(message = "La fecha de fin debe ser posterior a la de inicio y la fecha límite de notas debe estar dentro del período")
+    /** RF 2.1 / RV-06: fin posterior al inicio y fecha límite de notas igual o posterior al fin. */
+    @AssertTrue(message = "La fecha de fin debe ser posterior a la de inicio y la fecha límite de notas debe ser igual o posterior a la fecha de fin")
     private boolean isFechasCoherentes() {
         if (fechaInicio == null || fechaFin == null || fechaLimiteNotas == null) return true;
-        return fechaFin.isAfter(fechaInicio)
-            && !fechaLimiteNotas.isBefore(fechaInicio)
-            && !fechaLimiteNotas.isAfter(fechaFin);
+        return fechaFin.isAfter(fechaInicio) && !fechaLimiteNotas.isBefore(fechaFin);
     }
 }

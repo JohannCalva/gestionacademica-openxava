@@ -28,15 +28,19 @@ public class Asignatura {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
+    /** RV-05: alfanumérico en mayúsculas, de 3 a 10 caracteres, sin espacios. */
     @Required
+    @Pattern(regexp = "[A-Z0-9]{3,10}", message = "El código debe tener de 3 a 10 letras mayúsculas o números, sin espacios")
     @Column(length = 10, nullable = false, unique = true)
     String codigo;
 
     @Required
+    @Size(min = 3, max = 80)
     @Column(length = 80, nullable = false)
     String nombre;
 
-    @Min(1)
+    /** RF 2.3: entero de 1 a 300. */
+    @Min(1) @Max(300)
     @Column(length = 3, nullable = false)
     int horas;
 

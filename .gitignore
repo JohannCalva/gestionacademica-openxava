@@ -40,3 +40,6 @@ build/
 *.log
 
 data/
+
+docs/
+CLAUDE.md
