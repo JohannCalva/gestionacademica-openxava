@@ -1,5 +1,7 @@
 package com.unidevs.gestionacademica.model;
 
+import java.util.*;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
@@ -10,8 +12,8 @@ import lombok.*;
 /**
  * Paralelo: grupo de una asignatura en un período, con docente y cupo (RF 4.1).
  * Tabla: paralelo (Fig. 5).
- * Los calculados matriculados/cuposDisponibles y la colección de matrículas
- * se añaden cuando exista Matricula (bloque D).
+ * En el diagrama de clases, /matriculados y /cuposDisponibles son atributos
+ * derivados: aquí son getters calculados (no se guardan).
  */
 @Entity
 @Table(name = "paralelo",
@@ -21,7 +23,9 @@ import lombok.*;
     "periodo;" +
     "asignatura;" +
     "docente;" +
-    "codigo, cupo")
+    "codigo, cupo;" +
+    "ocupacion [ matriculados, cuposDisponibles ];" +
+    "matriculas")
 @Tab(properties = "periodo.nombre, asignatura.codigo, asignatura.nombre, codigo, docente.apellidos, docente.nombres, cupo",
      defaultOrder = "${periodo.nombre} desc, ${asignatura.codigo} asc, ${codigo} asc")
 @Getter @Setter
@@ -60,6 +64,24 @@ public class Paralelo {
     @Min(1) @Max(100)
     @Column(length = 3, nullable = false)
     int cupo;
+
+    /** Matrículas del paralelo. Solo consulta: se matricula desde el módulo Matrícula. */
+    @OneToMany(mappedBy = "paralelo")
+    @ReadOnly
+    @ListProperties("estudiante.cedula, estudiante.apellidos, estudiante.nombres, estado, fechaHora")
+    Collection<Matricula> matriculas;
+
+    /** /matriculados: matrículas ACTIVA del paralelo. */
+    public int getMatriculados() {
+        if (matriculas == null) return 0;
+        return (int) matriculas.stream().filter(m -> m.getEstado() == EstadoMatricula.ACTIVA).count();
+    }
+
+    /** /cuposDisponibles = cupo − matriculados. */
+    @Depends("cupo")
+    public int getCuposDisponibles() {
+        return cupo - getMatriculados();
+    }
 
     /**
      * CU-04: los paralelos se crean y modifican solo en períodos abiertos.

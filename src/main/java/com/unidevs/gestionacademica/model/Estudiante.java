@@ -1,5 +1,7 @@
 package com.unidevs.gestionacademica.model;
 
+import java.util.*;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
@@ -12,14 +14,15 @@ import lombok.*;
 
 /**
  * Perfil de estudiante (RF 3.2). Tabla: estudiante (Fig. 5).
- * Sigue 1 Malla. La colección de matrículas se añade en el bloque D.
+ * Sigue 1 Malla.
  */
 @Entity
 @Table(name = "estudiante")
 @View(members =
     "identificacion [ cedula, activo ];" +
     "datosPersonales [ nombres, apellidos; correo ];" +
-    "malla")
+    "malla;" +
+    "matriculas")
 @Tab(properties = "cedula, apellidos, nombres, correo, malla.nombre, activo",
      defaultOrder = "${apellidos} asc")
 @Getter @Setter
@@ -63,6 +66,12 @@ public class Estudiante {
     @JoinColumn(name = "malla_id", nullable = false)
     @DescriptionsList(descriptionProperties = "nombre")
     Malla malla;
+
+    /** Matrículas del estudiante (RF 5.6). Solo consulta: se crean desde el módulo Matrícula. */
+    @OneToMany(mappedBy = "estudiante")
+    @ReadOnly
+    @ListProperties("periodo.nombre, asignatura.codigo, asignatura.nombre, paralelo.codigo, estado")
+    Collection<Matricula> matriculas;
 
     @AssertTrue(message = "Cédula no válida: deben ser 10 dígitos con provincia, tercer dígito y dígito verificador correctos")
     private boolean isCedulaValida() {

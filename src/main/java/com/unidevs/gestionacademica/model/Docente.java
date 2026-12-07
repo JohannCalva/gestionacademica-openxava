@@ -1,5 +1,7 @@
 package com.unidevs.gestionacademica.model;
 
+import java.util.*;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
@@ -12,13 +14,13 @@ import lombok.*;
 
 /**
  * Perfil de docente (RF 3.1). Tabla: docente (Fig. 5).
- * La colección de paralelos que dicta se añade en el bloque C.
  */
 @Entity
 @Table(name = "docente")
 @View(members =
     "identificacion [ cedula, activo ];" +
-    "datosPersonales [ nombres, apellidos; correo; tituloAcademico ]")
+    "datosPersonales [ nombres, apellidos; correo; tituloAcademico ];" +
+    "paralelos")
 @Tab(properties = "cedula, apellidos, nombres, correo, tituloAcademico, activo",
      defaultOrder = "${apellidos} asc")
 @Getter @Setter
@@ -59,6 +61,12 @@ public class Docente {
     @Column(nullable = false)
     @DefaultValueCalculator(TrueCalculator.class)
     boolean activo;
+
+    /** Paralelos que dicta (0..*). Solo consulta: se asignan desde el módulo Paralelo. */
+    @OneToMany(mappedBy = "docente")
+    @ReadOnly
+    @ListProperties("periodo.nombre, asignatura.codigo, asignatura.nombre, codigo, cupo")
+    Collection<Paralelo> paralelos;
 
     @AssertTrue(message = "Cédula no válida: deben ser 10 dígitos con provincia, tercer dígito y dígito verificador correctos")
     private boolean isCedulaValida() {

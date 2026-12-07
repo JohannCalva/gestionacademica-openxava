@@ -1,6 +1,7 @@
 package com.unidevs.gestionacademica.model;
 
 import java.time.*;
+import java.util.*;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -12,15 +13,15 @@ import lombok.*;
 
 /**
  * Período lectivo: fechas, límite de notas, umbral de asistencia y estado.
- * Tabla: periodo_lectivo (Fig. 5). Relaciones con Paralelo y Bitacora se
- * añaden en los bloques C y E.
+ * Tabla: periodo_lectivo (Fig. 5). La relación con Bitacora se añade en el bloque E.
  */
 @Entity
 @Table(name = "periodo_lectivo")
 @View(members =
     "nombre, estado;" +
     "fechas [ fechaInicio, fechaFin; fechaLimiteNotas ];" +
-    "umbralAsistencia")
+    "umbralAsistencia;" +
+    "paralelos")
 @Getter @Setter
 public class PeriodoLectivo {
 
@@ -61,6 +62,12 @@ public class PeriodoLectivo {
         @PropertyValue(name = "value", value = "ABIERTO")
     })
     EstadoPeriodo estado;
+
+    /** Paralelos del período (1..*). Solo consulta: se crean desde el módulo Paralelo. */
+    @OneToMany(mappedBy = "periodo")
+    @ReadOnly
+    @ListProperties("asignatura.codigo, asignatura.nombre, codigo, docente.apellidos, cupo")
+    Collection<Paralelo> paralelos;
 
     @PrePersist
     void alCrear() {
