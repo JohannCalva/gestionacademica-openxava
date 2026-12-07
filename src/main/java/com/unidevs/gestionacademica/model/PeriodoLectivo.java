@@ -13,7 +13,7 @@ import lombok.*;
 
 /**
  * Período lectivo: fechas, límite de notas, umbral de asistencia y estado.
- * Tabla: periodo_lectivo (Fig. 5). La relación con Bitacora se añade en el bloque E.
+ * Tabla: periodo_lectivo (Fig. 5).
  */
 @Entity
 @Table(name = "periodo_lectivo")
@@ -21,7 +21,8 @@ import lombok.*;
     "nombre, estado;" +
     "fechas [ fechaInicio, fechaFin; fechaLimiteNotas ];" +
     "umbralAsistencia;" +
-    "paralelos")
+    "paralelos;" +
+    "eventos")
 @Getter @Setter
 public class PeriodoLectivo {
 
@@ -68,6 +69,12 @@ public class PeriodoLectivo {
     @ReadOnly
     @ListProperties("asignatura.codigo, asignatura.nombre, codigo, docente.apellidos, cupo")
     Collection<Paralelo> paralelos;
+
+    /** Eventos de bitácora del período (0..*). Solo consulta. */
+    @OneToMany(mappedBy = "periodo")
+    @ReadOnly
+    @ListProperties("fechaHora, tipoEvento, usuario.nombreUsuario, motivo")
+    Collection<Bitacora> eventos;
 
     @PrePersist
     void alCrear() {
